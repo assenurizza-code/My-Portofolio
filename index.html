@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asse Nur Izza Maharani — Web Design & Simple Web Apps</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0F172A',
+                        'navy-deep': '#13203C',
+                        'navy-slate': '#1E293B',
+                        gold: '#C5A46D',
+                        'gold-light': '#DFC496',
+                        steel: '#64748B',
+                        ivory: '#F8F9FC',
+                        line: '#E2E8F0',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F9FC;
+            color: #0F172A;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Top Reading Scroll Progress Bar */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #C5A46D, #E8D5B0, #C5A46D);
+            z-index: 60;
+            transition: width 0.08s linear;
+        }
+
+        /* Navbar Animated Underline */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 100%;
+            height: 1.5px;
+            background-color: #C5A46D;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Hero Ambient Floating Orbs */
+        @keyframes orbDrift1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(35px, -25px) scale(1.08); }
+        }
+        @keyframes orbDrift2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 28px) scale(1.06); }
+        }
+        .orb-1 {
+            animation: orbDrift1 14s ease-in-out infinite;
+        }
+        .orb-2 {
+            animation: orbDrift2 18s ease-in-out infinite;
+        }
+
+        /* Hero Stagger Entrance */
+        @keyframes heroFadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-stagger {
+            opacity: 0;
+            animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.08s; }
+        .delay-2 { animation-delay: 0.18s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.42s; }
+        .delay-5 { animation-delay: 0.54s; }
+
+        /* Smooth Cycling Subtitle */
+        #cycling-word {
+            display: inline-block;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        #cycling-word.word-exit {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        #cycling-word.word-enter {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        /* Scroll Reveal Variants */
+        .reveal-up, .reveal-left, .reveal-scale {
+            opacity: 0;
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-up { transform: translateY(26px); }
+        .reveal-left { transform: translateX(-24px); }
+        .reveal-scale { transform: scale(0.95); }
+
+        .reveal-up.is-visible,
+        .reveal-left.is-visible,
+        .reveal-scale.is-visible {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+
+        /* Project Card Magnetic-feel Hover */
+        .project-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .project-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(197, 164, 109, 0.7);
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.14);
+        }
+
+        /* Modal Transitions */
+        #project-modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #project-modal.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #project-modal .modal-panel {
+            transform: scale(0.94) translateY(14px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #project-modal.is-open .modal-panel {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Toast Transition */
+        #toast {
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #toast.toast-show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Mobile Drawer */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            opacity: 0;
+        }
+        #mobile-menu.is-open {
+            max-height: 360px;
+            opacity: 1;
+        }
+
+        /* Respect Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .hero-stagger, .reveal-up, .reveal-left, .reveal-scale {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-ivory text-navy selection:bg-gold/30 selection:text-navy overflow-x-hidden">
+
+    <!-- Champagne Gold Reading Scroll Progress Bar -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- ============================================================ -->
+    <!-- 1. STICKY GLASSMORPHISM NAVBAR                               -->
+    <!-- ============================================================ -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-navy/75 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Brand Mark -->
+            <a href="#top" class="font-serif text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-white hover:text-gold-light transition-colors">
+                Asse<span class="text-gold">.</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#work" class="nav-link hover:text-white transition-colors">Work</a>
+                <a href="#process" class="nav-link hover:text-white transition-colors">Process</a>
+                <a href="#about" class="nav-link hover:text-white transition-colors">About</a>
+                <a href="#contact" class="nav-link hover:text-white transition-colors">Contact</a>
+            </nav>
+
+            <!-- CTA Pill Button -->
+            <a href="#contact" class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold text-navy text-xs font-semibold tracking-wide hover:bg-gold-light transition-all duration-300 hover:-translate-y-0.5 shadow-sm">
+                Let's Talk
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-white hover:bg-white/10 transition-colors">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu" class="md:hidden bg-navy-deep border-b border-white/10 px-5">
+            <div class="py-4 space-y-2">
+                <a href="#work" class="mobile-nav-link block py-2 text-sm font-medium text-slate-300 hover:text-gold-light">Work</a>
+                <a href="#process" class="mobile-nav-link block py-2 text-sm font-medium text-slate-300 hover:text-gold-light">Process</a>
+                <a href="#about" class="mobile-nav-link block py-2 text-sm font-medium text-slate-300 hover:text-gold-light">About</a>
+                <a href="#contact" class="mobile-nav-link block py-2 text-sm font-medium text-slate-300 hover:text-gold-light">Contact</a>
+                <a href="#contact" class="mobile-nav-link mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold text-navy text-xs font-semibold">
+                    Let's Talk <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- ============================================================ -->
+        <!-- 2. DEEP NAVY HERO SECTION WITH FLOATING ORBS                 -->
+        <!-- ============================================================ -->
+        <section class="relative min-h-[92vh] flex items-center justify-center bg-navy text-white pt-28 pb-20 px-5 sm:px-8 overflow-hidden">
+            <!-- Animated Subtle Gradient Mesh & Geometric Orbs -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div class="orb-1 absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-gold/15 blur-[100px]"></div>
+                <div class="orb-2 absolute -bottom-32 -right-20 w-[480px] h-[480px] rounded-full bg-blue-500/15 blur-[120px]"></div>
+                <!-- Subtle Grid Overlay -->
+                <div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #C5A46D 1px, transparent 1px), linear-gradient(to bottom, #C5A46D 1px, transparent 1px); background-size: 64px 64px;"></div>
+            </div>
+
+            <div class="relative z-10 max-w-4xl mx-auto text-center">
+                <!-- Pulsing Availability Badge -->
+                <div class="hero-stagger delay-1 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-gold/30 text-xs font-medium text-gold-light mb-8 backdrop-blur-sm">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-gold"></span>
+                    </span>
+                    Available for Beginner Web &amp; App Projects
+                </div>
+
+                <!-- Bold Editorial Serif Headline -->
+                <h1 class="hero-stagger delay-2 font-serif text-4xl sm:text-6xl lg:text-[4.6rem] font-semibold tracking-tight text-white leading-[1.08] mb-5">
+                    Designing calm, functional <span class="italic text-gold-light">digital experiences</span>.
+                </h1>
+
+                <!-- Cycling Subtitle -->
+                <p class="hero-stagger delay-3 text-base sm:text-xl text-slate-300 font-medium mb-4">
+                    Focus: <span id="cycling-word" class="text-gold-light border-b border-gold/50 pb-0.5">Web Design</span>
+                </p>
+
+                <!-- Concise Bilingual-Friendly Copy -->
+                <p class="hero-stagger delay-3 text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto mb-10">
+                    Hi, I'm <strong class="text-white font-semibold">Asse Nur Izza Maharani</strong>. Saya membangun website dan web app sederhana untuk kebutuhan belajar, UMKM, dan otomatisasi kerja—menggunakan HTML, CSS, JavaScript, dan Google Apps Script.
+                </p>
+
+                <!-- Smooth Scroll Buttons -->
+                <div class="hero-stagger delay-4 flex flex-wrap items-center justify-center gap-4 mb-12">
+                    <a href="#work" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gold text-navy text-sm font-semibold hover:bg-gold-light transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-gold/15">
+                        Explore Projects
+                        <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#contact" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white/5 border border-white/20 text-white text-sm font-medium hover:border-gold hover:text-gold-light transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-sm">
+                        Get in Touch
+                    </a>
+                </div>
+
+                <!-- Hero Social Links -->
+                <div class="hero-stagger delay-5 flex items-center justify-center gap-3.5">
+                    <!-- GANTI LINK DI SINI: LinkedIn URL -->
+                    <a href="https://linkedin.com/in/username-kamu" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                       class="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 hover:text-gold-light hover:border-gold transition-all duration-300 hover:-translate-y-0.5">
+                        <i data-lucide="linkedin" class="w-4 h-4"></i>
+                    </a>
+                    <!-- GANTI LINK DI SINI: GitHub URL -->
+                    <a href="https://github.com/username-kamu" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                       class="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 hover:text-gold-light hover:border-gold transition-all duration-300 hover:-translate-y-0.5">
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                    </a>
+                    <!-- GANTI LINK DI SINI: Instagram URL -->
+                    <a href="https://instagram.com/username-kamu" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                       class="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 hover:text-gold-light hover:border-gold transition-all duration-300 hover:-translate-y-0.5">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 3. INTERACTIVE PROJECT SHOWCASE                              -->
+        <!-- ============================================================ -->
+        <section id="work" class="py-20 sm:py-28 px-5 sm:px-8 bg-ivory">
+            <div class="max-w-6xl mx-auto">
+                <!-- Header + Filter Pills -->
+                <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-2">Selected Portfolio</p>
+                        <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-navy">Featured Projects</h2>
+                    </div>
+
+                    <div id="filter-container" class="flex flex-wrap gap-2">
+                        <button data-filter="all" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-navy text-white border border-navy shadow-sm">
+                            All
+                        </button>
+                        <button data-filter="web-apps" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white text-steel border border-line hover:border-gold hover:text-navy">
+                            Web Apps
+                        </button>
+                        <button data-filter="landing-pages" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white text-steel border border-line hover:border-gold hover:text-navy">
+                            Landing Pages
+                        </button>
+                        <button data-filter="edtech" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white text-steel border border-line hover:border-gold hover:text-navy">
+                            EdTech
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Projects Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    <!-- Rendered dynamically via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 4. 3-STEP WORKFLOW SECTION                                   -->
+        <!-- ============================================================ -->
+        <section id="process" class="py-20 sm:py-28 px-5 sm:px-8 bg-white border-y border-line">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal-up max-w-2xl mb-14">
+                    <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-2">How I Work</p>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-navy mb-4">Simple, structured, and beginner-friendly.</h2>
+                    <p class="text-sm sm:text-base text-steel leading-relaxed">
+                        Every project starts from a real need—turning scattered notes, manual attendance sheets, or lesson ideas into clean, ready-to-share web tools.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                    <div class="reveal-up bg-ivory p-8 rounded-3xl border border-line hover:border-gold/60 transition-all duration-300 hover:-translate-y-1">
+                        <span class="font-serif text-4xl font-semibold text-gold block mb-4">01</span>
+                        <h3 class="font-serif text-2xl font-semibold text-navy mb-2.5">Discover</h3>
+                        <p class="text-sm text-steel leading-relaxed">
+                            Memahami masalah utama, siapa penggunanya, dan fitur paling sederhana yang langsung memberi manfaat.
+                        </p>
+                    </div>
+
+                    <div class="reveal-up bg-ivory p-8 rounded-3xl border border-line hover:border-gold/60 transition-all duration-300 hover:-translate-y-1" style="transition-delay: 100ms;">
+                        <span class="font-serif text-4xl font-semibold text-gold block mb-4">02</span>
+                        <h3 class="font-serif text-2xl font-semibold text-navy mb-2.5">Design &amp; Build</h3>
+                        <p class="text-sm text-steel leading-relaxed">
+                            Merancang tampilan editorial yang rapi dan responsif, lalu membangunnya dengan HTML, CSS, JavaScript, atau Google Apps Script.
+                        </p>
+                    </div>
+
+                    <div class="reveal-up bg-ivory p-8 rounded-3xl border border-line hover:border-gold/60 transition-all duration-300 hover:-translate-y-1" style="transition-delay: 200ms;">
+                        <span class="font-serif text-4xl font-semibold text-gold block mb-4">03</span>
+                        <h3 class="font-serif text-2xl font-semibold text-navy mb-2.5">Launch &amp; Share</h3>
+                        <p class="text-sm text-steel leading-relaxed">
+                            Menguji di HP maupun laptop, lalu mempublikasikannya gratis lewat GitHub Pages atau Google Web App agar bisa langsung diakses.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 5. ABOUT & SKILLS SECTION                                    -->
+        <!-- ============================================================ -->
+        <section id="about" class="py-20 sm:py-28 px-5 sm:px-8 bg-ivory">
+            <div class="max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                    <!-- Left Narrative -->
+                    <div class="reveal-left lg:col-span-6">
+                        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-2">About Me</p>
+                        <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-navy leading-tight mb-5">
+                            No formal IT degree, just practical curiosity &amp; AI-assisted building.
+                        </h2>
+                        <p class="text-sm sm:text-base text-steel leading-relaxed mb-4">
+                            Berangkat dari latar belakang pendidik dan koordinator program, saya terbiasa merapikan alur kerja yang rumit menjadi sesuatu yang mudah dipahami.
+                        </p>
+                        <p class="text-sm sm:text-base text-steel leading-relaxed">
+                            Dengan menggabungkan desain yang bersih dan kolaborasi bersama AI, saya fokus membuat web design, game kelas interaktif, dan aplikasi spreadsheet yang ringan untuk pemula.
+                        </p>
+                    </div>
+
+                    <!-- Right Grouped Skills -->
+                    <div class="reveal-scale lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-6 rounded-2xl border border-line hover:border-gold/60 transition-colors shadow-sm">
+                            <div class="w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center mb-3.5">
+                                <i data-lucide="layout-template" class="w-4 h-4"></i>
+                            </div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy mb-2">Frontend Basics</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">HTML5</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Tailwind CSS</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">JavaScript</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-line hover:border-gold/60 transition-colors shadow-sm">
+                            <div class="w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center mb-3.5">
+                                <i data-lucide="database" class="w-4 h-4"></i>
+                            </div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy mb-2">Automation</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Apps Script</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Google Sheets</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Forms Flow</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-line hover:border-gold/60 transition-colors shadow-sm">
+                            <div class="w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center mb-3.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy mb-2">AI &amp; Workflow</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">AI Prototyping</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">GitHub Pages</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Prompting</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-line hover:border-gold/60 transition-colors shadow-sm">
+                            <div class="w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center mb-3.5">
+                                <i data-lucide="palette" class="w-4 h-4"></i>
+                            </div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy mb-2">Design &amp; UX</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Editorial UI</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Mobile First</span>
+                                <span class="px-2.5 py-1 rounded-md bg-ivory border border-line text-xs text-navy-slate">Canva</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 6. DEEP NAVY CONTACT & SOCIAL SECTION                        -->
+        <!-- ============================================================ -->
+        <section id="contact" class="relative py-20 sm:py-28 px-5 sm:px-8 bg-navy text-white overflow-hidden">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-gold/10 rounded-full blur-[110px] pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                    <!-- Left Social Cards -->
+                    <div class="reveal-up lg:col-span-5">
+                        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-2">Contact</p>
+                        <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-white mb-4">Let's build something useful.</h2>
+                        <p class="text-sm sm:text-base text-slate-400 leading-relaxed mb-8">
+                            Punya ide landing page, game edukasi, atau web app sederhana berbasis Google Sheets? Hubungi saya lewat salah satu kanal di bawah.
+                        </p>
+
+                        <div class="space-y-3">
+                            <!-- GANTI LINK DI SINI: LinkedIn -->
+                            <a href="https://linkedin.com/in/username-kamu" target="_blank" rel="noopener noreferrer"
+                               class="group flex items-center gap-4 p-4 rounded-2xl bg-navy-slate/80 border border-white/10 hover:border-gold/70 transition-all duration-300 hover:-translate-y-0.5">
+                                <span class="w-10 h-10 rounded-xl bg-white/5 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-navy transition-colors">
+                                    <i data-lucide="linkedin" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">LinkedIn</p>
+                                    <p class="text-xs text-slate-400">Connect professionally</p>
+                                </div>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 ml-auto text-slate-400 group-hover:text-gold transition-colors"></i>
+                            </a>
+
+                            <!-- GANTI LINK DI SINI: GitHub -->
+                            <a href="https://github.com/username-kamu" target="_blank" rel="noopener noreferrer"
+                               class="group flex items-center gap-4 p-4 rounded-2xl bg-navy-slate/80 border border-white/10 hover:border-gold/70 transition-all duration-300 hover:-translate-y-0.5">
+                                <span class="w-10 h-10 rounded-xl bg-white/5 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-navy transition-colors">
+                                    <i data-lucide="github" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">GitHub</p>
+                                    <p class="text-xs text-slate-400">Explore live repos &amp; source</p>
+                                </div>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 ml-auto text-slate-400 group-hover:text-gold transition-colors"></i>
+                            </a>
+
+                            <!-- GANTI LINK DI SINI: Instagram -->
+                            <a href="https://instagram.com/username-kamu" target="_blank" rel="noopener noreferrer"
+                               class="group flex items-center gap-4 p-4 rounded-2xl bg-navy-slate/80 border border-white/10 hover:border-gold/70 transition-all duration-300 hover:-translate-y-0.5">
+                                <span class="w-10 h-10 rounded-xl bg-white/5 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-navy transition-colors">
+                                    <i data-lucide="instagram" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">Instagram</p>
+                                    <p class="text-xs text-slate-400">Updates &amp; mini builds</p>
+                                </div>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 ml-auto text-slate-400 group-hover:text-gold transition-colors"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Contact Form -->
+                    <div class="reveal-up lg:col-span-7 bg-white text-navy p-7 sm:p-9 rounded-3xl shadow-2xl" style="transition-delay: 120ms;">
+                        <form id="contact-form" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-steel mb-2">Name</label>
+                                    <input type="text" id="name" required placeholder="Your name" class="w-full px-4 py-3 rounded-xl bg-ivory border border-line text-sm text-navy focus:outline-none focus:border-gold transition-colors">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-steel mb-2">Email</label>
+                                    <input type="email" id="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-ivory border border-line text-sm text-navy focus:outline-none focus:border-gold transition-colors">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="subject" class="block text-xs font-semibold uppercase tracking-wider text-steel mb-2">Project Type</label>
+                                <input type="text" id="subject" required placeholder="e.g., Landing page, EdTech quiz, Google Sheets app" class="w-full px-4 py-3 rounded-xl bg-ivory border border-line text-sm text-navy focus:outline-none focus:border-gold transition-colors">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-steel mb-2">Message</label>
+                                <textarea id="message" rows="4" required placeholder="Ceritakan singkat ide proyekmu..." class="w-full px-4 py-3 rounded-xl bg-ivory border border-line text-sm text-navy focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-navy text-white text-sm font-semibold hover:bg-gold hover:text-navy transition-all duration-300 inline-flex items-center justify-center gap-2 shadow-sm hover:-translate-y-0.5">
+                                Send Message
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 7. FOOTER                                                    -->
+    <!-- ============================================================ -->
+    <footer class="bg-navy-deep border-t border-white/10 py-8 px-5 sm:px-8 text-slate-400">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs sm:text-sm">© 2026 Asse Nur Izza Maharani. Crafted in Deep Navy &amp; Champagne Gold.</p>
+            <div class="flex items-center gap-5 text-xs sm:text-sm font-medium">
+                <!-- GANTI LINK DI SINI: Footer Social Links -->
+                <a href="https://linkedin.com/in/username-kamu" target="_blank" rel="noopener noreferrer" class="hover:text-gold-light transition-colors">LinkedIn</a>
+                <a href="https://github.com/username-kamu" target="_blank" rel="noopener noreferrer" class="hover:text-gold-light transition-colors">GitHub</a>
+                <a href="https://instagram.com/username-kamu" target="_blank" rel="noopener noreferrer" class="hover:text-gold-light transition-colors">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- PROJECT DETAIL MODAL                                         -->
+    <!-- ============================================================ -->
+    <div id="project-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy/70 backdrop-blur-sm">
+        <div class="modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-line shadow-2xl p-6 sm:p-9">
+            <button id="close-modal-btn" aria-label="Close Modal" class="absolute top-5 right-5 p-2 rounded-full text-steel hover:bg-ivory hover:text-navy transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div id="modal-category" class="inline-block px-3 py-1 rounded-full bg-navy text-gold-light text-[11px] font-semibold uppercase tracking-wider mb-3"></div>
+            <h3 id="modal-title" class="font-serif text-3xl sm:text-4xl font-semibold text-navy pr-8 mb-5"></h3>
+
+            <div class="space-y-5 text-sm text-steel leading-relaxed">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-navy mb-1.5">Overview</h4>
+                    <p id="modal-overview"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-ivory border border-line">
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-gold mb-1.5">Highlight</h4>
+                        <p id="modal-problem"></p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-ivory border border-line">
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-gold mb-1.5">Key Features</h4>
+                        <ul id="modal-features" class="list-disc list-inside space-y-1"></ul>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-navy mb-2">Tools Used</h4>
+                    <div id="modal-tools" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-line">
+                <a id="modal-live-link" href="#" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy text-white text-xs sm:text-sm font-semibold hover:bg-gold hover:text-navy transition-colors">
+                    Live Demo
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+                <a id="modal-github-link" href="#" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ivory border border-line text-navy text-xs sm:text-sm font-medium hover:border-gold transition-colors">
+                    <i data-lucide="github" class="w-4 h-4"></i>
+                    Source Code (GitHub)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TOAST NOTIFICATION                                           -->
+    <!-- ============================================================ -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-navy text-white border border-gold/40 text-sm font-medium shadow-2xl max-w-sm">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold shrink-0"></i>
+        <span id="toast-message">Message sent!</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT: DATA, ANIMATIONS, FILTER & MODAL                 -->
+    <!-- ============================================================ -->
+    <script>
+        /*
+         * ============================================================
+         * DATA PROYEK — GANTI LINK liveUrl & githubUrl DI BAWAH INI
+         * ============================================================
+         */
+        const projects = [
+            {
+                id: 1,
+                title: "Extracurricular Attendance & Grading Web App",
+                categories: ["web-apps"],
+                badge: "Web App",
+                shortDesc: "Aplikasi web ringan terhubung ke Google Sheets via Apps Script untuk 9 klub ekstrakurikuler.",
+                tools: ["HTML", "Google Apps Script", "Google Sheets"],
+                /* GANTI LINK DI SINI: Live Demo & GitHub proyek 1 */
+                liveUrl: "https://username-kamu.github.io/attendance-grading-app",
+                githubUrl: "https://github.com/username-kamu/attendance-grading-app",
+                mockupType: "dashboard",
+                overview: "Menggantikan rekap presensi dan nilai manual di 9 klub sekolah dengan satu portal web yang rapi dan nyaman dibuka dari HP.",
+                problem: "Penginputan langsung ke spreadsheet rawan merusak rumus. Web app ini mengirim data terstruktur secara otomatis ke Google Sheets.",
+                features: ["Form presensi & penilaian real-time", "Sinkronisasi otomatis Google Sheets", "Tampilan mobile-friendly untuk pembina", "Mendukung 9 klub aktif"]
+            },
+            {
+                id: 2,
+                title: "Cambridge English Arena & Flashcard Quiz App",
+                categories: ["web-apps", "edtech"],
+                badge: "EdTech Game",
+                shortDesc: "Hub game kelas interaktif dengan mode kuis cepat dan kartu flashcard kosakata bahasa Inggris.",
+                tools: ["HTML", "CSS", "JavaScript"],
+                /* GANTI LINK DI SINI: Live Demo & GitHub proyek 2 */
+                liveUrl: "https://username-kamu.github.io/cambridge-english-arena",
+                githubUrl: "https://github.com/username-kamu/cambridge-english-arena",
+                mockupType: "game",
+                overview: "Media belajar berbasis browser agar latihan kosakata dan grammar di kelas terasa seru, kolaboratif, dan mudah ditampilkan di layar.",
+                problem: "Lembar latihan cetak sering terasa monoton. Konsep mini-game & flashcard membuat siswa lebih aktif berpartisipasi.",
+                features: ["Mini-game & flip flashcards", "Skor dan umpan balik instan", "Tombol besar ramah proyektor", "Berjalan ringan di browser"]
+            },
+            {
+                id: 3,
+                title: "Kopi Ruang Minimalist Landing Page",
+                categories: ["landing-pages"],
+                badge: "Landing Page",
+                shortDesc: "Website editorial minimalis untuk kedai kopi dengan filter menu interaktif dan navigasi halus.",
+                tools: ["HTML", "Tailwind CSS", "JavaScript"],
+                /* GANTI LINK DI SINI: Live Demo & GitHub proyek 3 */
+                liveUrl: "https://username-kamu.github.io/kopi-ruang",
+                githubUrl: "https://github.com/username-kamu/kopi-ruang",
+                mockupType: "cafe",
+                overview: "Eksplorasi desain web editorial bernuansa hangat dan mudah dibaca untuk konsep kedai kopi modern.",
+                problem: "Menampilkan karakter brand dan daftar menu secara jelas di layar ponsel tanpa terasa penuh.",
+                features: ["Filter kategori menu interaktif", "Notifikasi toast halus", "Layout editorial responsif", "Siap tayang di GitHub Pages"]
+            }
+        ];
+
+        function getMockupHTML(type) {
+            if (type === 'dashboard') {
+                return `
+                    <div class="w-full h-44 bg-navy p-5 flex items-center justify-center overflow-hidden">
+                        <div class="w-full max-w-[230px] bg-navy-slate rounded-xl border border-white/10 shadow-lg p-3.5 transition-transform duration-500 group-hover:scale-105">
+                            <div class="flex items-center gap-1.5 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-gold"></span>
+                                <span class="w-2 h-2 rounded-full bg-white/20"></span>
+                                <span class="w-12 h-1.5 rounded-full bg-white/15 ml-auto"></span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 mb-2.5">
+                                <div class="h-8 rounded-lg bg-white/5 border border-white/10"></div>
+                                <div class="h-8 rounded-lg bg-gold/25 border border-gold/40"></div>
+                                <div class="h-8 rounded-lg bg-white/5 border border-white/10"></div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="h-2 w-full rounded bg-white/15"></div>
+                                <div class="h-2 w-3/4 rounded bg-white/10"></div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            if (type === 'game') {
+                return `
+                    <div class="w-full h-44 bg-navy-deep p-5 flex items-center justify-center overflow-hidden">
+                        <div class="w-full max-w-[220px] grid grid-cols-2 gap-2.5 transition-transform duration-500 group-hover:scale-105">
+                            <div class="bg-white/10 rounded-xl border border-white/15 p-3 text-center">
+                                <div class="w-6 h-6 rounded-full bg-gold text-navy mx-auto mb-1.5 flex items-center justify-center text-[10px] font-bold">Q1</div>
+                                <div class="h-1.5 w-10 bg-white/30 mx-auto rounded"></div>
+                            </div>
+                            <div class="bg-gold/20 rounded-xl border border-gold/40 p-3 text-center">
+                                <div class="w-6 h-6 rounded-full bg-white text-navy mx-auto mb-1.5 flex items-center justify-center text-[10px] font-bold">Q2</div>
+                                <div class="h-1.5 w-10 bg-gold-light/60 mx-auto rounded"></div>
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 col-span-2 flex items-center justify-between px-4">
+                                <span class="text-[9px] font-bold text-navy tracking-wide">FLASHCARD QUIZ</span>
+                                <span class="px-2 py-0.5 rounded-full bg-navy text-gold text-[8px] font-bold">PLAY</span>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            return `
+                <div class="w-full h-44 bg-[#16213A] p-5 flex items-center justify-center overflow-hidden">
+                    <div class="w-full max-w-[225px] bg-ivory rounded-xl border border-gold/30 shadow-lg overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                        <div class="px-3.5 py-2 border-b border-line flex justify-between items-center">
+                            <span class="font-serif text-[11px] font-semibold text-navy">Kopi Ruang.</span>
+                            <div class="flex gap-1"><span class="w-3 h-1.5 bg-line rounded"></span><span class="w-3 h-1.5 bg-gold rounded"></span></div>
+                        </div>
+                        <div class="p-4 text-center">
+                            <p class="font-serif italic text-sm text-navy font-semibold mb-1">Editorial Cafe UI</p>
+                            <div class="h-1.5 w-20 bg-line mx-auto rounded mb-3"></div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-navy text-gold-light text-[8px] font-semibold">Explore Menu</span>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        const grid = document.getElementById('projects-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('project-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        function renderProjects(filter = 'all') {
+            grid.innerHTML = '';
+            const filtered = filter === 'all'
+                ? projects
+                : projects.filter(p => p.categories.includes(filter));
+
+            filtered.forEach((project, idx) => {
+                const card = document.createElement('article');
+                card.className = 'project-card reveal-up group flex flex-col bg-white rounded-3xl border border-line overflow-hidden shadow-sm';
+                card.style.transitionDelay = `${idx * 90}ms`;
+                card.innerHTML = `
+                    ${getMockupHTML(project.mockupType)}
+                    <div class="p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-ivory border border-line text-navy text-[11px] font-semibold tracking-wide mb-3">${project.badge}</span>
+                            <h3 class="font-serif text-2xl font-semibold text-navy mb-2 group-hover:text-gold transition-colors">${project.title}</h3>
+                            <p class="text-sm text-steel leading-relaxed mb-5">${project.shortDesc}</p>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap gap-1.5 mb-5">
+                                ${project.tools.map(t => `<span class="text-[11px] font-medium text-navy-slate bg-ivory px-2.5 py-1 rounded-md border border-line">${t}</span>`).join('')}
+                            </div>
+                            <div class="flex items-center gap-2.5 pt-4 border-t border-line">
+                                <button class="open-case-btn flex-1 px-4 py-2.5 rounded-full bg-navy text-white text-xs font-semibold hover:bg-gold hover:text-navy transition-colors">
+                                    View Details
+                                </button>
+                                <a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-1 px-4 py-2.5 rounded-full bg-ivory border border-line text-navy text-xs font-medium hover:border-gold transition-colors">
+                                    Demo <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                card.querySelector('.open-case-btn').addEventListener('click', () => openModal(project));
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+            observeReveals();
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-navy', 'text-white', 'border-navy', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-steel', 'border-line');
+                });
+                btn.classList.add('bg-navy', 'text-white', 'border-navy', 'shadow-sm');
+                btn.classList.remove('bg-white', 'text-steel', 'border-line');
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        function openModal(project) {
+            document.getElementById('modal-category').textContent = project.badge;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-overview').textContent = project.overview;
+            document.getElementById('modal-problem').textContent = project.problem;
+            document.getElementById('modal-features').innerHTML = project.features.map(f => `<li>${f}</li>`).join('');
+            document.getElementById('modal-tools').innerHTML = project.tools
+                .map(t => `<span class="px-3 py-1 rounded-full bg-ivory border border-line text-xs font-medium text-navy">${t}</span>`)
+                .join('');
+            document.getElementById('modal-live-link').href = project.liveUrl;
+            document.getElementById('modal-github-link').href = project.githubUrl;
+
+            modal.classList.add('is-open');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+        });
+
+        // Scroll Progress Bar
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            progressBar.style.width = `${percent}%`;
+        });
+
+        // Cycling Subtitle Animation
+        const cyclingWords = ["Web Design", "Simple Web Apps", "UI/UX for Beginners", "EdTech Mini-Games"];
+        let wordIndex = 0;
+        const wordEl = document.getElementById('cycling-word');
+        setInterval(() => {
+            wordEl.classList.add('word-exit');
+            setTimeout(() => {
+                wordIndex = (wordIndex + 1) % cyclingWords.length;
+                wordEl.textContent = cyclingWords[wordIndex];
+                wordEl.classList.remove('word-exit');
+                wordEl.classList.add('word-enter');
+                requestAnimationFrame(() => {
+                    wordEl.classList.remove('word-enter');
+                });
+            }, 340);
+        }, 2800);
+
+        // IntersectionObserver for Scroll Reveals
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        function observeReveals() {
+            document.querySelectorAll('.reveal-up:not(.is-visible), .reveal-left:not(.is-visible), .reveal-scale:not(.is-visible)')
+                .forEach(el => revealObserver.observe(el));
+        }
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('is-open'));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.remove('is-open'));
+        });
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('toast-show'), 3600);
+        }
+
+        // Contact Form Submission
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showToast('Message sent! (Preview mode — connect Formspree to receive emails)');
+            e.target.reset();
+        });
+
+        // Initial Render
+        renderProjects('all');
+        observeReveals();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
